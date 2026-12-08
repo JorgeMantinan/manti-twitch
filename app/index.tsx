@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import {
-  ImageBackground,
+  Image,
   ScrollView,
   StyleSheet,
   Text,
@@ -148,15 +148,19 @@ export default function App() {
     <SafeAreaView style={{ flex: 1 }}>
       <StatusBar barStyle="dark-content" />
 
-      <ImageBackground
+      {/* Fondo fijo al viewport: position fixed llena la ventana en cualquier
+          resolucion (2K, movil, ultrawide). resizeMode cover conserva la
+          proporcion (sin sesgo) y no repite. El contenido fluye encima. */}
+      <Image
         source={require('../assets/backgrounds/zen-bg-4k.png')}
-        style={styles.background}
+        style={fixedBg}
         resizeMode="cover"
+      />
+
+      <ScrollView
+        contentContainerStyle={styles.scrollContainer}
+        showsVerticalScrollIndicator={false}
       >
-        <ScrollView
-          contentContainerStyle={styles.scrollContainer}
-          showsVerticalScrollIndicator={false}
-        >
           {/* HERO */}
           <View style={styles.hero}>
             <View style={styles.overlay}>
@@ -220,7 +224,6 @@ export default function App() {
           </View>
 
         </ScrollView>
-      </ImageBackground>
     </SafeAreaView>
   );
 }
@@ -374,3 +377,15 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
 });
+
+// Fondo fijo al viewport (position fixed llena la ventana en cualquier
+// resolucion; los tipos de RN no permiten 'fixed' dentro de StyleSheet).
+const fixedBg = {
+  position: 'fixed',
+  top: 0,
+  left: 0,
+  right: 0,
+  bottom: 0,
+  width: '100%',
+  height: '100%',
+} as any;

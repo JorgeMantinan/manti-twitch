@@ -32,14 +32,18 @@ const buildWave = (
   phase: number,
   close = false,
 ) => {
-  const steps = 48;
+  // Pasos adapativos: en pantallas 2K la onda es larga y con pocos puntos
+  // se vea dentada; en movil corta y sobran. El secundario usa periodo
+  // wavelength*0.5 (divide la distancia de scroll) para que el bucle sea
+  // continuo, sin salto ni "duplicado" al reiniciar el scroll.
+  const steps = Math.max(64, Math.round(w / 16));
   const points: string[] = [];
   for (let i = 0; i <= steps; i++) {
     const x = (i / steps) * w;
     const y =
       h / 2 +
       Math.sin((x / wavelength) * Math.PI * 2 + phase) * amp +
-      Math.sin((x / (wavelength * 2.3)) * Math.PI * 2 + phase * 1.7) * amp * 0.35;
+      Math.sin((x / (wavelength * 0.5)) * Math.PI * 2 + phase * 1.7) * amp * 0.35;
     points.push(`${x.toFixed(1)},${y.toFixed(1)}`);
   }
   const line = `M0,${h / 2} L${points.join(" L")}`;
@@ -136,7 +140,14 @@ export default function OceanScene({ width, height }: Props) {
     return out;
   }, [width, height]);
 
-  const gridStep = Math.max(width, height) / 12;
+  // Rejilla por eje: cubre 0..width y 0..height exactamente, sin modulo.
+  // El modulo anterior ((i*gridStep)%dim) con gridStep = max(w,h)/12
+  // rebobinaba las lineas en pantallas no cuadradas (2K ancho, movil
+  // vertical) y las duplicaba/solapaba.
+  const gridCols = 12;
+  const gridRows = Math.max(4, Math.round((height / Math.max(width, 1)) * gridCols));
+  const gridStepX = width / gridCols;
+  const gridStepY = height / gridRows;
 
   return (
     <View
@@ -195,25 +206,25 @@ export default function OceanScene({ width, height }: Props) {
 
         {/* Rejilla tactica */}
         <G>
-          {Array.from({ length: 13 }).map((_, i) => (
+          {Array.from({ length: gridCols + 1 }).map((_, i) => (
             <Line
               key={`gx${i}`}
-              x1={(i * gridStep) % width}
+              x1={i * gridStepX}
               y1={0}
-              x2={(i * gridStep) % width}
+              x2={i * gridStepX}
               y2={height}
               stroke="#9fd8ee"
               strokeOpacity={0.05}
               strokeWidth={1}
             />
           ))}
-          {Array.from({ length: 13 }).map((_, i) => (
+          {Array.from({ length: gridRows + 1 }).map((_, i) => (
             <Line
               key={`gy${i}`}
               x1={0}
-              y1={(i * gridStep) % height}
+              y1={i * gridStepY}
               x2={width}
-              y2={(i * gridStep) % height}
+              y2={i * gridStepY}
               stroke="#9fd8ee"
               strokeOpacity={0.05}
               strokeWidth={1}
