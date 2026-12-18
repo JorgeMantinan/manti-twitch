@@ -1,5 +1,9 @@
 # manti-twitch (frontend)
 
+> 🇬🇧 [English](README.en.md) · 🇪🇸 Español
+
+[![Vercel](https://img.shields.io/badge/Vercel-desplegado-000000?logo=vercel&logoColor=white)](https://manti-twitch.vercel.app)
+
 Frontend del bot de Twitch "manti-twitch": aplicación **Expo / React Native**
 (con React 19) que se ejecuta también en web y ofrece al streamer y a sus
 moderadores una interfaz para sortear con el chat y jugar en directo (ruleta,
@@ -64,11 +68,11 @@ manti-twitch-frontend/
 │   ├── api.ts                cliente HTTP del backend (BASE_URL fija en Render)
 │   └── auth.ts               token, exchange, refresh y cierre de sesión
 ├── constants/                api (endpoints) y tema
-├── utils/                    ahorcado, audio del ahorcado, cartones, sesión
+├── utils/                    ahorcado, audio del ahorcado, cartones, sesión y motor de barcos (`utils/ships/`)
 ├── hooks/                    esquema de color y colores por tema
 ├── assets/                   iconos, fondos y clips de audio del ahorcado
-├── __tests__/                Jest (api, bingoCard, ahorcado) + helpers mock
-├── cypress/                  E2E (specs en e2e/, soporte y tsconfig propios)
+├── __tests__/                Jest 4 suites: `services/api`, `utils/{bingoCard,ahorcado,shipsEngine}` + helpers mock
+├── cypress/                  E2E 7 specs en `e2e/`, soporte y tsconfig propios
 ├── patches/                  patch de react-native-web (pointerEvents)
 ├── app.json / vercel.json / jest.config.js / cypress.config.js / tsconfig.json
 └── package.json              name "ruleta-frontend", v1.3.0
@@ -103,18 +107,20 @@ npm run lint         :: ESLint (config plana, eslint-config-expo)
 ## Tests
 
 ```bat
-npm test             :: Jest (3 suites, 16 pruebas)
+npm test             :: Jest (4 suites, 43 pruebas)
 npm run test:watch
 npm run cypress:open :: Cypress en modo interactivo (requiere el dev server)
 npm run cypress:run  :: Cypress en modo headless
 ```
 
-- **Jest** (`jest.config.js`, preset `react-native`): `api.test.ts`,
-  `bingoCard.test.ts` y `ahorcado.test.ts`. Hay que aplicar los mocks de
+- **Jest** (`jest.config.js`, preset `react-native`): `services/api.test.ts`,
+  `utils/bingoCard.test.ts`, `utils/ahorcado.test.ts` y
+  `utils/shipsEngine.test.ts`. Hay que aplicar los mocks de
   `__tests__/helpers/` (expo-secure-store, expo-haptics).
-- **Cypress** (`cypress/e2e/`): `smart-roulette.cy.ts`, `ships.cy.ts`,
-  `bingo.cy.ts`, `ahorcado.cy.ts`, `roulette-features.cy.ts` y `home.cy.ts`
-  (48 pruebas). El mock de auth está en `cypress/support/commands.ts`
+- **Cypress** (`cypress/e2e/`, 7 specs y 51 pruebas): `smart-roulette.cy.ts`,
+  `ships.cy.ts`, `ships-visual.cy.ts`, `bingo.cy.ts`, `ahorcado.cy.ts`,
+  `roulette-features.cy.ts` y `home.cy.ts`. El mock de auth está en
+  `cypress/support/commands.ts`
   (`setAuth(role)` genera un JWT falso en localStorage) y Socket.IO se
   intercepta en `beforeEach` para que las specs no toquen el backend real.
 
@@ -133,7 +139,7 @@ npm run cypress:run  :: Cypress en modo headless
 ## Estado
 
 - Activo y desplegado en producción; v1.3.0 con los cuatro juegos operativos.
-- Cobertura actual: 16 pruebas Jest y 48 E2E de Cypress en verde; no hay
-  pipeline de CI/CD (se ejecutan en local).
+- Cobertura actual: 43 pruebas Jest (4 suites) y 51 E2E de Cypress (7 specs)
+  en verde; no hay pipeline de CI/CD (se ejecutan en local).
 - Notas de implementación y decisiones de diseño en `../AGENTS.md`; pendientes
   en `../MEJORAS.md`.
